@@ -47,6 +47,8 @@ import {
   type OrderFolder,
 } from '@/lib/order-lifecycle';
 import { OrderActions } from './order-actions';
+import { serviceLabel } from '@/lib/services';
+import { ServicePricingSettings } from './service-pricing-settings';
 function catalogTemplate(item: Template | Category | Testimonial): item is Template {
   return 'category_id' in item && 'content' in item;
 }
@@ -468,6 +470,7 @@ export function AdminOverview({
                     <td>
                       {p.name}
                       <small>{p.number}</small>
+                      <small>{serviceLabel(p.service_key)}</small>
                     </td>
                     <td>
                       {profiles.find((c) => c.id === p.client_id)?.full_name || 'Cliente'}
@@ -533,8 +536,11 @@ export function AdminSettings({
         <div>
           <span className="eyebrow">AJUSTES DA OPERAÇÃO</span>
           <h1>Configurações</h1>
-          <p>Dados de pagamento privados e registro de ações importantes.</p>
+          <p>Pagamentos, contato comercial, preços dos serviços e registro de ações.</p>
         </div>
+        <a className="button button-outline" href="#precos">
+          Preços dos serviços
+        </a>
       </div>
       <div className="panel settings-form">
         <div className="panel-title">
@@ -623,6 +629,7 @@ export function AdminSettings({
         </form>
       </div>
       <WhatsAppSettingsForm />
+      <ServicePricingSettings />
       <div className="panel" style={{ marginTop: 25 }}>
         <div className="panel-title">
           <h2>Auditoria administrativa</h2>

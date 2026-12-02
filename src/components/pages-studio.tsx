@@ -69,7 +69,7 @@ export function PagesStudio({ template }: { template: Template }) {
         {state.error || 'Rascunho indisponível.'}
       </p>
     );
-  if (state.project.status !== 'draft')
+  if (state.project.status !== 'draft' || !('slug' in state.project.template_snapshot))
     return (
       <main className="wrap portal-loading" id="conteudo">
         <h1>Este pedido já foi enviado.</h1>

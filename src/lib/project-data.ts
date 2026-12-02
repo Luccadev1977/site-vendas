@@ -56,7 +56,8 @@ export async function projectData(id: string, adminRequired = false) {
     messages: m.data as Message[],
     files: f.data as ProjectFile[],
     history: h.data as History[],
-    template: p.template_snapshot as Template,
+    template:
+      !p.service_key || p.service_key === 'creation' ? (p.template_snapshot as Template) : null,
     profile: c.data as Profile,
     pix,
     userId: auth.user.id,

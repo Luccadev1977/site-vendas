@@ -19,6 +19,7 @@ Em 24/11/2026, as cinco migrations foram aplicadas ao projeto oficial após apro
 ## Funcionalidades
 
 - Homepage, benefícios, processo, FAQ, SEO, sitemap, robots, Open Graph, termos e privacidade.
+- [Preços](https://luccadev1977.github.io/site-vendas/precos/): quatro serviços (criação, manutenção, atualização e hospedagem/domínio), valores públicos independentes e edição em Admin → Configurações → Preços. Valores não definidos aparecem como “Sob consulta”; hospedagem e domínio discriminam preços e periodicidades. Solicitações dos três serviços sem modelo entram nos pedidos com briefing próprio e seguem análise, proposta, aprovação e Pix. Consulte [a implantação autorizada](docs/service-pricing-migration.md).
 - 13 categorias com três estilos convencionais (Minimalista, Moderno, Elegante): 39 modelos, mais Luxury Business, Digital Experience e Signature Commerce. Exatamente 42 itens, três classificados como Premium. Composições próprias por segmento e coleção, com conteúdo fictício identificado.
 - Catálogo com miniaturas WebP locais, filtros por categoria/estilo/coleção, busca imediata, ordenação e comparação de até três modelos.
 - Estúdio com oito ferramentas, seis cores, paletas, combinações tipográficas, edição de texto pela prévia, sete seções, funcionalidades solicitadas, desfazer/refazer, tela cheia, revisão e prévias desktop/tablet/celular.
@@ -66,12 +67,13 @@ Abra [a aplicação local](http://127.0.0.1:3000). Neste computador, se o comand
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Chave publicável do mesmo projeto.                                                          |
 | `PRIVACY_CONTACT_EMAIL`                | Canal de privacidade que você atende.                                                       |
 
-4. Aplique as migrations **na ordem**. O CLI 3.2.0 está fixado no projeto; os comandos abaixo foram conferidos em sua ajuda:
+4. Revise e autorize as migrations antes de aplicá-las. **No projeto oficial, as cinco originais e `20261202172259_service_pricing.sql` já estão aplicadas. `20261125133506_order_lifecycle.sql` continua pendente de autorização; não execute `migration up` diretamente sobre toda a pasta nesse projeto.** A aplicação de serviços usou um diretório isolado sem o SQL de lixeira. O CLI 3.2.0 está fixado; para um projeto novo, use somente o conjunto previamente autorizado:
 
 ```powershell
 pnpm exec supabase login
 pnpm exec supabase link SEU_PROJECT_REF
-pnpm exec supabase migration up --remote
+# Execute migration up apenas com os arquivos autorizados no diretório de trabalho.
+pnpm exec supabase migration up --remote --workdir=CAMINHO_COM_MIGRATIONS_AUTORIZADAS
 pnpm exec supabase db advisors --remote --type security --fail-on error
 ```
 
@@ -82,6 +84,7 @@ O CLI pede autenticação/confirmação do alvo remoto. Não coloque tokens ou a
 3. `supabase/migrations/20261119175055_managed_content.sql`
 4. `supabase/migrations/20261120145745_showroom_catalog.sql`
 5. `supabase/migrations/20261121171055_static_orders.sql`
+6. `supabase/migrations/20261202172259_service_pricing.sql` — serviços e preços, independente da lixeira.
 
 **Não use os dois métodos no mesmo banco sem reconciliar o histórico de migrations.** Os testes locais aplicam esses mesmos arquivos em PostgreSQL, com schemas `auth` e `storage` mínimos para testar as políticas. O Storage e o Auth gerenciados precisam ser homologados no Supabase real.
 

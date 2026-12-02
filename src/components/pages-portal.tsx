@@ -138,7 +138,8 @@ async function load(view: View, userId: string, id: string | null): Promise<Port
       messages: m,
       files: f,
       history: h,
-      template: p.template_snapshot,
+      template:
+        !p.service_key || p.service_key === 'creation' ? (p.template_snapshot as Template) : null,
       profile,
       pix,
       userId,

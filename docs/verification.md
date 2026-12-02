@@ -1,5 +1,17 @@
 # Registro de verificação
 
+## Serviços e preços — 02/12/2026
+
+Página `/precos` adicionada ao build completo e à exportação do Pages, com quatro serviços, menu na ordem solicitada, valores independentes, periodicidades explícitas, domínio anual e formulários próprios. Em Admin → Configurações, o atalho **Preços dos serviços** leva à edição comercial; somente o administrador confirmado pode salvar. Todos os valores começam sob consulta, sem alterar preços individuais dos 42 modelos (três Premium).
+
+87 testes aprovados: schema dos cinco SQL originais seguido diretamente pela migration de serviços, sem depender da lixeira; configurações independentes, centavos/periodicidades, conta confirmada, serviços desativados, RLS entre clientes, idempotência e pedidos dos três novos serviços até a proposta aprovada/Pix pendente. O teste local não representa envio de pedidos de produção. A Data API real retornou HTTP 200 para os preços públicos e HTTP 401 para pedidos e ambas as RPCs sem autenticação, sem gravar dados.
+
+Após aprovação explícita, a CLI aplicou exclusivamente `20261202172259_service_pricing.sql` usando um diretório isolado sem `order_lifecycle`. Conferência remota: seis migrations aplicadas, dois pedidos preservados, 42 modelos ativos e uma única conta administrativa. RLS de pedidos mantém titular ou administrador, sem grants diretos de escrita; preços exigem autorização na função privada, com wrapper público invoker e sem execução anônima. Preços públicos permanecem nulos. O advisory de proteção contra senhas vazadas desabilitada já existia; a alteração não acrescentou avisos de segurança.
+
+Lint, TypeScript e build de produção aprovados. A exportação gerou 145 páginas; o verificador conferiu 784 arquivos, 42 demos, 42 estúdios e 3160 referências locais. Navegador: quatro cartões, cabeçalho correto, três formulários com envio habilitado após configuração real, sem erros de console e sem excesso horizontal em 320, 390 e 768 px. [Desktop](screenshots/pricing-desktop.jpg) e [celular](screenshots/pricing-mobile.jpg).
+
+Pendências preservadas: preços reais devem ser definidos pelo proprietário; Edge Function de finalização de anexos e SMTP próprio ainda dependem de configuração. A migration de lixeira não foi aplicada. A homologação de envio real autenticado e entrega de anexos exige uma solicitação controlada pelo proprietário; nenhum pedido fictício foi inserido no banco remoto.
+
 ## Pedidos e WhatsApp — publicação com banco anterior, 25/11/2026
 
 Preparados arquivamento, lixeira, restauração e exclusão definitiva protegida na migration `20261125133506_order_lifecycle.sql`. O proprietário autorizou o envio ao GitHub, **sem autorizar sua aplicação no Supabase**. O SQL permanece pendente. Os seis arquivos SQL foram executados somente no PostgreSQL temporário dos testes, incluindo fixtures descartáveis; pedidos reais não foram arquivados nem excluídos.

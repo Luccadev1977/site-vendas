@@ -26,6 +26,7 @@ export default async function StudioPage({
     if (!p || p.client_id !== auth.user.id) notFound();
     if (p.status !== 'draft') redirect(`/painel/projetos/${p.id}`);
     initialProject = p as Project;
+    if (!('slug' in initialProject.template_snapshot)) redirect(`/painel/projetos/${p.id}`);
     template = initialProject.template_snapshot;
   } else {
     const data = await catalog();

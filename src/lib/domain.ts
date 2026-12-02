@@ -82,8 +82,11 @@ export type Project = {
   id: string;
   number: string;
   client_id: string;
-  template_id: string;
-  template_snapshot: Template;
+  template_id: string | null;
+  template_snapshot:
+    Template | { name: string; service_key: string; commercial: Record<string, unknown> };
+  service_key?: 'creation' | 'maintenance' | 'update' | 'hosting';
+  service_details?: Record<string, string>;
   name: string;
   status: Status;
   config: SiteConfig;
@@ -183,9 +186,12 @@ export type ProjectSummary = Pick<
   | 'updated_at'
   | 'archived_at'
   | 'deleted_at'
+  | 'service_key'
 >;
 export type QuoteSummary = Pick<Quote, 'id' | 'project_id' | 'amount' | 'status' | 'created_at'>;
-export type ClientProject = Omit<ProjectSummary, 'brief'> & { template_snapshot: Template };
+export type ClientProject = Omit<ProjectSummary, 'brief'> & {
+  template_snapshot: Project['template_snapshot'];
+};
 export const money = (amount: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
 export const date = (value: string) =>

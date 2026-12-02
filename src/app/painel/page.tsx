@@ -13,7 +13,7 @@ export default async function Dashboard() {
       auth.db
         .from('projects')
         .select(
-          'id,number,client_id,template_id,template_snapshot,name,status,created_at,updated_at',
+          'id,number,client_id,template_id,template_snapshot,service_key,name,status,created_at,updated_at',
         )
         .eq('client_id', auth.user.id)
         .order('updated_at', { ascending: false })

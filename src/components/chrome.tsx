@@ -46,6 +46,7 @@ export function Header() {
             ['/', 'Início'],
             ['/modelos', 'Modelos'],
             ['/#como-funciona', 'Como funciona'],
+            ['/precos', 'Preços'],
             ['/#perguntas', 'Dúvidas'],
           ].map(([href, label]) => (
             <Link
@@ -96,9 +97,8 @@ export function Footer() {
       </div>
       <div className="footer-links">
         <Link href="/modelos">Modelos</Link>
-        <Link href="/painel">
-          Área do cliente
-        </Link>
+        <Link href="/precos">Preços</Link>
+        <Link href="/painel">Área do cliente</Link>
         <Link href="/privacidade">Privacidade</Link>
         <Link href="/termos">Termos de uso</Link>
       </div>

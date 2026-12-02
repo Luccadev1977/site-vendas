@@ -21,6 +21,7 @@ for (const file of [
   '404.html',
   '.nojekyll',
   'modelos/index.html',
+  'precos/index.html',
   'sobre-a-versao/index.html',
   'conta/index.html',
   'painel/index.html',

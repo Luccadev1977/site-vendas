@@ -6,6 +6,7 @@ import './commerce.css';
 import './auth.css';
 import { BrowserRuntime } from '@/components/browser-runtime';
 import { FloatingWhatsApp } from '@/components/whatsapp';
+import './precos/pricing.css';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: { default: 'Nexo Studio — Sites com a sua essência', template: '%s | Nexo Studio' },

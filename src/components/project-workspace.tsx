@@ -27,6 +27,7 @@ import type { Command } from '@/lib/validation';
 import { isGitHubPages } from '@/lib/deployment';
 import { fileURL } from '@/lib/browser-platform';
 import { isPremium, styleLabels } from '@/lib/catalog';
+import { serviceLabel } from '@/lib/services';
 
 const transitions: Partial<Record<Status, Status[]>> = {
   received: ['analysis', 'needs_information', 'rejected', 'cancelled'],
@@ -45,7 +46,7 @@ type Props = {
   messages: Message[];
   files: ProjectFile[];
   history: History[];
-  template: Template;
+  template: Template | null;
   profile: Profile;
   pix: PixSettings | null;
   userId: string;
@@ -127,6 +128,8 @@ export function ProjectWorkspace({
           <h1>{p.name}</h1>
           <p>
             {p.number} · Criado em {date(p.created_at)}
+            {' · '}
+            {serviceLabel(p.service_key)}
           </p>
         </div>
         <div className="inline-actions">
@@ -163,11 +166,13 @@ export function ProjectWorkspace({
               ['previa', 'Prévia & configuração'],
               ['mensagens', `Mensagens (${messages.length})`],
               ['arquivos', `Arquivos (${files.length})`],
-            ].map(([id, label]) => (
-              <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
-                {label}
-              </button>
-            ))}
+            ]
+              .filter(([id]) => id !== 'previa' || !!template)
+              .map(([id, label]) => (
+                <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
+                  {label}
+                </button>
+              ))}
           </div>
           {tab === 'resumo' && (
             <>
@@ -493,19 +498,27 @@ export function ProjectWorkspace({
                       ['Empresa', brief.company],
                       ['E-mail', brief.email],
                       ['WhatsApp', brief.phone],
-                      ['Classificação', isPremium(template) ? 'Premium' : 'Convencional'],
-                      ['Estilo', styleLabels[template.style]],
-                      [
-                        'Categoria / modelo',
-                        `${template.category_name || template.slug.split('-')[0]} · ${template.name}`,
-                      ],
+                      ['Serviço', serviceLabel(p.service_key)],
+                      ...(template
+                        ? [
+                            ['Classificação', isPremium(template) ? 'Premium' : 'Convencional'],
+                            ['Estilo', styleLabels[template.style]],
+                            [
+                              'Categoria / modelo',
+                              `${template.category_name || template.slug.split('-')[0]} · ${template.name}`,
+                            ],
+                          ]
+                        : []),
                       ['Finalidade', brief.purpose],
                       ['Prazo desejado', brief.deadline],
                       ['Orçamento disponível', brief.budget || 'Não informado'],
                       ['Domínio', brief.domain || 'Não informado'],
                       ['Hospedagem', brief.hosting],
                       ['Informações adicionais', brief.additional || '—'],
-                      ['Funcionalidades', p.config.features.join(', ')],
+                      [
+                        'Funcionalidades',
+                        p.config.features?.join(', ') || 'Conforme escopo solicitado',
+                      ],
                       ['Ideias especiais', p.config.notes || '—'],
                     ].map(([label, value]) => (
                       <div key={label}>
@@ -514,6 +527,35 @@ export function ProjectWorkspace({
                       </div>
                     ))}
                   </dl>
+                  {p.service_key && p.service_key !== 'creation' && (
+                    <dl className="detail-grid">
+                      {Object.entries(p.service_details || {})
+                        .filter(([, value]) => value)
+                        .map(([key, value]) => (
+                          <div key={key}>
+                            <dt>
+                              {{
+                                website: 'Endereço do site',
+                                technology: 'Tecnologia',
+                                changes: 'Alterações / necessidades',
+                                deadline: 'Prazo desejado',
+                                domain: 'Domínio desejado',
+                                site_kind: 'Situação do site',
+                                hosting_needs: 'Necessidades de hospedagem',
+                                additional: 'Informações adicionais',
+                              }[key] || key}
+                            </dt>
+                            <dd>
+                              {key === 'site_kind'
+                                ? value === 'new'
+                                  ? 'Site novo'
+                                  : 'Site existente'
+                                : value}
+                            </dd>
+                          </div>
+                        ))}
+                    </dl>
+                  )}
                 </div>
               )}
               {!admin &&
@@ -543,7 +585,7 @@ export function ProjectWorkspace({
                 )}
             </>
           )}
-          {tab === 'previa' && (
+          {tab === 'previa' && template && (
             <>
               <div className="notice">
                 <Eye size={16} style={{ display: 'inline', marginRight: 8 }} />

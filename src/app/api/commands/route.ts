@@ -32,23 +32,29 @@ export async function POST(request: Request) {
         'template',
         'testimonial',
         'portfolio',
+        'service_prices',
       ]
         .concat(['archive_order', 'trash_order', 'restore_order', 'purge_order'])
         .includes(parsed.data.action) &&
       !auth.admin
     )
       return failure('Acesso exclusivo do administrador.', 403);
-    const { data, error } = isOrderAction(parsed.data.action)
-      ? await auth.db.rpc('manage_order', {
-          action: parsed.data.action,
-          payload: parsed.data.payload,
-        })
-      : parsed.data.action === 'portfolio'
-        ? await auth.db.rpc('save_portfolio', { payload: parsed.data.payload })
-        : await auth.db.rpc('command', {
-            action: parsed.data.action,
-            payload: parsed.data.payload,
-          });
+    const { data, error } =
+      parsed.data.action === 'service_prices'
+        ? await auth.db.rpc('configure_services', { payload: parsed.data.payload })
+        : parsed.data.action === 'request_service'
+          ? await auth.db.rpc('request_service', { payload: parsed.data.payload })
+          : isOrderAction(parsed.data.action)
+            ? await auth.db.rpc('manage_order', {
+                action: parsed.data.action,
+                payload: parsed.data.payload,
+              })
+            : parsed.data.action === 'portfolio'
+              ? await auth.db.rpc('save_portfolio', { payload: parsed.data.payload })
+              : await auth.db.rpc('command', {
+                  action: parsed.data.action,
+                  payload: parsed.data.payload,
+                });
     if (error) {
       if (
         isOrderAction(parsed.data.action) &&

@@ -7,12 +7,24 @@ export async function command(input: Command) {
   if (isGitHubPages) {
     const parsed = commandSchema.parse(input);
     const db = browserSupabase();
-    const result = isOrderAction(parsed.action)
-      ? await db.rpc('manage_order', { action: parsed.action, payload: parsed.payload })
-      : parsed.action === 'portfolio'
-        ? await db.rpc('save_portfolio', { payload: parsed.payload })
-        : await db.rpc('command', { action: parsed.action, payload: parsed.payload });
+    const result =
+      parsed.action === 'service_prices'
+        ? await db.rpc('configure_services', { payload: parsed.payload })
+        : parsed.action === 'request_service'
+          ? await db.rpc('request_service', { payload: parsed.payload })
+          : isOrderAction(parsed.action)
+            ? await db.rpc('manage_order', { action: parsed.action, payload: parsed.payload })
+            : parsed.action === 'portfolio'
+              ? await db.rpc('save_portfolio', { payload: parsed.payload })
+              : await db.rpc('command', { action: parsed.action, payload: parsed.payload });
     if (result.error) {
+      if (
+        ['service_prices', 'request_service'].includes(parsed.action) &&
+        ['PGRST202', '42883', '42P01', '42703'].includes(result.error.code)
+      )
+        throw new Error(
+          'A configuração de serviços ainda precisa ser concluída. Nenhuma solicitação foi enviada.',
+        );
       if (
         isOrderAction(parsed.action) &&
         ['PGRST202', 'PGRST205', '42883', '42P01', '42703'].includes(result.error.code)

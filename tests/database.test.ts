@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { categories, defaultConfig, templates } from '../src/lib/catalog';
 import { randomUUID } from 'node:crypto';
 import { isOrderAction } from '../src/lib/order-lifecycle';
+import { defaultServices } from '../src/lib/services';
 
 let db: PGlite;
 let administratorsAfterMigrations: number;
@@ -30,6 +31,15 @@ async function as(uid: string | null, role = 'authenticated') {
   await db.query("select set_config('request.jwt.claim.sub',$1,false)", [uid || '']);
 }
 async function cmd(action: string, payload: unknown) {
+  if (action === 'service_prices' || action === 'request_service') {
+    const fn = action === 'service_prices' ? 'configure_services' : 'request_service';
+    return (
+      await db.query<{ result: Record<string, unknown> }>(
+        `select public.${fn}($1::jsonb) as result`,
+        [JSON.stringify(payload)],
+      )
+    ).rows[0].result;
+  }
   if (action === 'register_file') {
     // This test helper represents the trusted Edge boundary after byte validation.
     const current = await db.query<{ id: string }>('select auth.uid()::text as id');
@@ -46,9 +56,13 @@ async function cmd(action: string, payload: unknown) {
     }
   }
   const r = await db.query<{ result: Record<string, unknown> }>(
-    isOrderAction(action)
-      ? 'select public.manage_order($1,$2::jsonb) as result'
-      : 'select public.command($1,$2::jsonb) as result',
+    action === 'service_prices'
+      ? 'select public.configure_services($2::jsonb) as result'
+      : action === 'request_service'
+        ? 'select public.request_service($2::jsonb) as result'
+        : isOrderAction(action)
+          ? 'select public.manage_order($1,$2::jsonb) as result'
+          : 'select public.command($1,$2::jsonb) as result',
     [action, JSON.stringify(payload)],
   );
   return r.rows[0].result;
@@ -102,6 +116,8 @@ beforeAll(async () => {
   await db.exec(await readFile('supabase/migrations/20261119175055_managed_content.sql', 'utf8'));
   await db.exec(await readFile('supabase/migrations/20261120145745_showroom_catalog.sql', 'utf8'));
   await db.exec(await readFile('supabase/migrations/20261121171055_static_orders.sql', 'utf8'));
+  // Services must work on the five-migration production schema, independently of lifecycle.
+  await db.exec(await readFile('supabase/migrations/20261202172259_service_pricing.sql', 'utf8'));
   await db.exec(await readFile('supabase/migrations/20261125133506_order_lifecycle.sql', 'utf8'));
   administratorsAfterMigrations = (
     await db.query<{ count: number }>('select count(*)::int as count from private.administrator')
@@ -123,6 +139,9 @@ beforeEach(async () => {
   await db.exec(
     'reset role; truncate public.projects cascade; truncate private.settings,private.rate_limits; truncate storage.objects;',
   );
+  await db.query('update public.site_settings set services=$1::jsonb', [
+    JSON.stringify(defaultServices),
+  ]);
   await as(owner);
 });
 afterAll(async () => {
@@ -130,6 +149,113 @@ afterAll(async () => {
 });
 
 describe('Transactional project workflow — real PostgreSQL SQL', () => {
+  it('publishes independent configured prices but reserves writes for the confirmed administrator', async () => {
+    await expect(cmd('service_prices', defaultServices)).rejects.toThrow(/administrador/);
+    await as(admin);
+    const prices = structuredClone(defaultServices);
+    prices.maintenance.amount_cents = 29900;
+    prices.hosting.domain_cents = 10000;
+    await cmd('service_prices', prices);
+    await as(null, 'anon');
+    const publicConfig = (
+      await db.query<{ services: typeof defaultServices }>(
+        'select services from public.site_settings',
+      )
+    ).rows[0].services;
+    expect(publicConfig.maintenance.amount_cents).toBe(29900);
+    expect(publicConfig.creation.amount_cents).toBeNull();
+    expect(publicConfig.hosting.domain_cents).toBe(10000);
+    await expect(db.exec("update public.site_settings set services='{}'")).rejects.toThrow(
+      /permission denied/,
+    );
+    await as(admin);
+    await expect(
+      cmd('service_prices', {
+        ...prices,
+        maintenance: { ...prices.maintenance, amount_cents: -1 },
+      }),
+    ).rejects.toThrow(/Valor/);
+  });
+  it.each(['maintenance', 'update', 'hosting'])(
+    'submits %s into the original quote/Pix workflow and isolates its details',
+    async (service_key) => {
+      const id = randomUUID(),
+        details = {
+          website: 'https://example.test',
+          technology: 'Não informada',
+          changes: 'Atualizar conteúdo e revisar o funcionamento.',
+          deadline: '30 dias',
+          domain: 'empresa.example.com.br',
+          site_kind: 'existing',
+          hosting_needs: 'Hospedagem para meu site institucional.',
+          additional: '',
+        };
+      const request = { id, service_key, details, brief };
+      const result = await cmd('request_service', request);
+      expect(result.number).toMatch(/^NX-/);
+      await cmd('request_service', request);
+      expect(await rows('projects')).toHaveLength(1);
+      const original = (await rows('projects'))[0];
+      expect(original.template_id).toBeNull();
+      expect(original.service_details).toEqual(details);
+      expect(original.service_key).toBe(service_key);
+      await as(other);
+      expect(await rows('projects')).toHaveLength(0);
+      await expect(cmd('request_service', request)).rejects.toThrow(/Acesso/);
+      await as(admin);
+      expect((await rows('projects'))[0].service_key).toBe(service_key);
+      await cmd('send_quote', {
+        id,
+        amount: 350000,
+        deadline: '30 dias',
+        scope: 'Serviço conforme a solicitação do cliente.',
+        terms: 'Pix após aprovação.',
+        notes: '',
+      });
+      await as(owner);
+      await cmd('approve_quote', { id });
+      expect((await rows('payments'))[0].status).toBe('pending');
+    },
+  );
+  it('rejects unconfirmed, inactive and malformed service requests without leaving partial rows', async () => {
+    const request = {
+      id: randomUUID(),
+      service_key: 'update',
+      brief,
+      details: {
+        website: 'https://example.test',
+        technology: '',
+        changes: 'Alterações solicitadas para meu site.',
+        deadline: '30 dias',
+        domain: '',
+        site_kind: 'existing',
+        hosting_needs: '',
+        additional: '',
+      },
+    };
+    await as(unverified);
+    await expect(cmd('request_service', request)).rejects.toThrow(/Confirme/);
+    await as(owner);
+    await expect(
+      cmd('request_service', {
+        ...request,
+        details: { ...request.details, website: 'javascript:alert(1)' },
+      }),
+    ).rejects.toThrow(/Dados/);
+    await expect(
+      cmd('request_service', { ...request, brief: { ...brief, consent: false } }),
+    ).rejects.toThrow(/Dados/);
+    expect(await rows('projects')).toHaveLength(0);
+    await as(admin);
+    const prices = structuredClone(defaultServices);
+    prices.update.enabled = false;
+    prices.creation.enabled = false;
+    await cmd('service_prices', prices);
+    await as(owner);
+    await expect(cmd('request_service', request)).rejects.toThrow(/desativado/);
+    await expect(draft()).rejects.toThrow(/desativado/);
+    expect(await rows('projects')).toHaveLength(0);
+  });
   it('archives, trashes and restores without changing commercial status or original content', async () => {
     const id = await submitted();
     const before = (await rows('projects'))[0];

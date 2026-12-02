@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { serviceSettingsSchema, serviceDetailsSchema, validServiceDetails } from './services';
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use uma cor hexadecimal válida.');
 const short = z.string().trim().max(200);
 const image = z
@@ -73,6 +74,22 @@ export const briefSchema = z
   .strict();
 const uuid = z.uuid();
 export const commandSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('service_prices'), payload: serviceSettingsSchema }),
+  z.object({
+    action: z.literal('request_service'),
+    payload: z
+      .object({
+        id: uuid,
+        service_key: z.enum(['maintenance', 'update', 'hosting']),
+        brief: briefSchema,
+        details: serviceDetailsSchema,
+      })
+      .strict()
+      .refine(
+        (p) => validServiceDetails(p.service_key, p.details),
+        'Preencha o site e os detalhes do serviço corretamente.',
+      ),
+  }),
   z.object({
     action: z.enum(['archive_order', 'trash_order', 'restore_order']),
     payload: z.object({ id: uuid }).strict(),

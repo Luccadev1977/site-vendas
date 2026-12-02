@@ -1,0 +1,341 @@
+.pricing-stage {
+  padding-bottom: 80px;
+  background: radial-gradient(ellipse at 50% 0%, #527aff18, transparent 38%);
+}
+.pricing-intro {
+  padding-top: 100px;
+  padding-bottom: 58px;
+  text-align: center;
+}
+.pricing-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  padding: 10px 15px;
+  border-radius: 30px;
+}
+.pricing-kicker > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #7192ff;
+  box-shadow: 0 0 16px #658aff;
+}
+.pricing-intro h1 {
+  font-size: clamp(42px, 5.2vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  margin: 28px 0 22px;
+}
+.pricing-intro h1 > span {
+  color: #7797ff;
+}
+.pricing-intro > p {
+  max-width: 660px;
+  margin: 0 auto;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.pricing-assurance {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  flex-wrap: wrap;
+  margin-top: 30px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.pricing-assurance > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.service-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.service-card {
+  padding: 32px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  animation: service-appear 0.45s ease both;
+  background: linear-gradient(135deg, #6888ff09, transparent 60%);
+}
+.service-card-featured {
+  border-color: #678fff70;
+  background: linear-gradient(135deg, #648aff19, transparent 65%);
+}
+.service-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+.service-symbol {
+  display: flex;
+  padding: 13px;
+  border-radius: 15px;
+  border: 1px solid #6c92ff35;
+  color: #87a4ff;
+  background: #668aff12;
+}
+.service-index {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.service-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #7f9eff;
+}
+.service-card h2 {
+  font-size: 27px;
+  letter-spacing: -0.035em;
+  margin: 12px 0;
+  line-height: 1.2;
+}
+.service-description {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  min-height: 75px;
+}
+.service-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 12px;
+  padding: 23px 0;
+  border-bottom: 1px solid var(--line);
+}
+.service-price > span {
+  font-size: 11px;
+  color: var(--muted);
+  width: 100%;
+}
+.service-price strong {
+  font-size: clamp(25px, 3vw, 37px);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.service-price small {
+  color: var(--muted);
+}
+.service-features {
+  list-style: none;
+  padding: 23px 0 12px;
+  margin: 0;
+  display: grid;
+  gap: 13px;
+}
+.service-features li {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  align-items: flex-start;
+}
+.service-features svg {
+  color: #7797ff;
+  flex-shrink: 0;
+}
+.service-scope,
+.service-commercial-note {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.service-commercial-note {
+  padding: 12px;
+  border-left: 2px solid #6c92ff;
+  background: #668aff0a;
+  white-space: pre-wrap;
+}
+.service-card > .button {
+  margin-top: auto;
+  justify-content: space-between;
+  gap: 15px;
+}
+.service-scope {
+  padding-bottom: 14px;
+}
+.domain-breakdown {
+  margin-top: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 12px;
+}
+.domain-breakdown p {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.domain-breakdown small {
+  display: block;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.pricing-disclaimer {
+  padding-top: 24px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.pricing-process {
+  padding-top: 85px;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 40px;
+}
+.pricing-process h2,
+.pricing-faq h2 {
+  font-size: 36px;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.pricing-process ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+  padding: 0;
+  gap: 25px;
+}
+.pricing-process li > span {
+  color: #7f9eff;
+  font-size: 12px;
+}
+.pricing-process h3 {
+  font-size: 15px;
+  margin-top: 22px;
+}
+.pricing-process p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.pricing-faq {
+  padding-top: 80px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0 40px;
+}
+.pricing-faq > .eyebrow {
+  grid-column: 1/-1;
+}
+.pricing-faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 20px 0;
+}
+.pricing-faq summary {
+  cursor: pointer;
+  line-height: 1.6;
+}
+.pricing-faq details p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+  margin-top: 14px;
+}
+.service-request {
+  margin-top: 55px;
+  max-width: 780px;
+  scroll-margin-top: 110px;
+}
+.service-request > p {
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 16px 0;
+}
+.service-form-grid,
+.service-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.service-editor {
+  border: 1px solid var(--line);
+  padding: 20px;
+  border-radius: 12px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.service-editor legend {
+  padding: 0 8px;
+  font-weight: 600;
+}
+.service-settings-note {
+  color: var(--muted);
+  line-height: 1.8;
+  margin: 15px 0 25px;
+}
+@keyframes service-appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 760px) {
+  .pricing-intro {
+    padding-top: 55px;
+    padding-bottom: 35px;
+  }
+  .service-cards,
+  .service-form-grid,
+  .service-editor-grid {
+    grid-template-columns: 1fr;
+  }
+  .service-card {
+    padding: 25px;
+  }
+  .pricing-assurance {
+    gap: 12px 18px;
+  }
+  .pricing-process,
+  .pricing-faq {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .pricing-process ol {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .pricing-process h3 {
+    margin-top: 10px;
+  }
+  .pricing-intro h1 {
+    font-size: 43px;
+  }
+  .pricing-intro > p {
+    font-size: 14px;
+  }
+  .pricing-faq h2 {
+    margin: 0;
+  }
+  .service-description {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-card {
+    animation: none;
+  }
+}

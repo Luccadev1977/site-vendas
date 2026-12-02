@@ -1,4 +1,5 @@
 'use client';
+import { serviceLabel } from '@/lib/services';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -264,13 +265,14 @@ export function ClientDashboard({
                   key={p.id}
                   className="project-row"
                   href={
-                    p.status === 'draft'
+                    p.status === 'draft' && 'slug' in p.template_snapshot
                       ? `/studio/${p.template_snapshot.slug}?projeto=${p.id}`
                       : projectHref(p.id)
                   }
                 >
                   <div>
                     <h3>{p.name}</h3>
+                    <small>{serviceLabel(p.service_key)}</small>
                     <small>
                       {p.number} · {date(p.updated_at)}
                     </small>

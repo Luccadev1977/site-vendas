@@ -64,7 +64,7 @@ for (const file of [
   'sitemap.ts',
 ])
   await cp(path.join(root, 'src/app', file), path.join(staging, 'src/app', file));
-for (const route of ['privacidade', 'termos'])
+for (const route of ['privacidade', 'termos', 'precos'])
   await cp(path.join(root, 'src/app', route), path.join(staging, 'src/app', route), {
     recursive: true,
   });
